@@ -1,95 +1,88 @@
 ---
 services:
-  overseerr:
-    image: lscr.io/linuxserver/overseerr:latest
-    container_name: ${CONTAINER_NAME_PREFIX}overseerr
+  seerr:
+    image: ghcr.io/seerr-team/seerr:latest
+    container_name: seerr
+    init: true
     environment:
       - PUID=1000
       - PGID=1000
-      - TZ=${TIME_ZONE}
+      - TZ=America/Hermosillo
+      - PORT=5055 #optional
     volumes:
-      - ${HOME_DIR}/apps/overseerr:/config
+      - /Users/joseestrada/media/overseerr:/app/config
     ports:
       - 5055:5055
     restart: unless-stopped
-    networks:
-      - home_network
-
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/settings/public || exit 1
+      start_period: 20s
+      timeout: 3s
+      interval: 15s
+      retries: 3
   radarr:
     image: lscr.io/linuxserver/radarr:latest
-    container_name: ${CONTAINER_NAME_PREFIX}radarr
+    container_name: radarr
     environment:
       - PUID=1000
       - PGID=1000
-      - TZ=${TIME_ZONE}
+      - TZ=America/Hermosillo
     volumes:
-      - ${HOME_DIR}/apps/radarr:/config
-      - ${HOME_DIR}/media/movies:/movies
-      - ${HOME_DIR}/downloads:/downloads
+      - /Users/joseestrada/media/radarr:/config
+      - /Volumes/Desierto/movies:/movies #optional
+      - /Volumes/Desierto/downloads:/downloads #optional
     ports:
       - 7878:7878
     restart: unless-stopped
-    networks:
-      - home_network
-
   sonarr:
     image: lscr.io/linuxserver/sonarr:latest
-    container_name: ${CONTAINER_NAME_PREFIX}sonarr
+    container_name: sonarr
     environment:
       - PUID=1000
       - PGID=1000
-      - TZ=${TIME_ZONE}
+      - TZ=America/Hermosillo
     volumes:
-      - ${HOME_DIR}/apps/sonarr:/config
-      - ${HOME_DIR}/media/tv:/tv
-      - ${HOME_DIR}/downloads:/downloads
+      - /Users/joseestrada/media/sonarr:/config
+      - /Volumes/Desierto/tv:/tv #optional
+      - /Volumes/Desierto/downloads:/downloads #optional
     ports:
       - 8989:8989
     restart: unless-stopped
-    networks:
-      - home_network
-
   prowlarr:
     image: lscr.io/linuxserver/prowlarr:latest
-    container_name: ${CONTAINER_NAME_PREFIX}prowlarr
+    container_name: prowlarr
     environment:
       - PUID=1000
       - PGID=1000
-      - TZ=${TIME_ZONE}
+      - TZ=America/Hermosillo
     volumes:
-      - ${HOME_DIR}/apps/prowlarr:/config
+      - /Users/joseestrada/media/prowlarr:/config
     ports:
       - 9696:9696
     restart: unless-stopped
-    networks:
-      - home_network
-
-  plex:
-    image: lscr.io/linuxserver/plex:latest
-    container_name: ${CONTAINER_NAME_PREFIX}plex
-    ports:
-      - 32400:32400
-    environment:
-      - PUID=1000
-      - PGID=1000
-      - TZ=${TIME_ZONE}
-      - VERSION=docker
-      - PLEX_CLAIM= #optional
-    volumes:
-      - ${HOME_DIR}/apps/plex:/config
-      - ${HOME_DIR}/media/tv:/tv
-      - ${HOME_DIR}/media/movies:/movies
-    restart: unless-stopped
-    networks:
-      - home_network
-
+  # plex:
+  #   image: lscr.io/linuxserver/plex:latest
+  #   container_name: plex
+  #   ports:
+  #     - 32400:32400
+  #   environment:
+  #     - PUID=1000
+  #     - PGID=1000
+  #     - TZ=America/Hermosillo
+  #     - VERSION=docker
+  #     - PLEX_CLAIM=${PLEX_CLAIM} #optional
+  #   volumes:
+  #     - /Users/joseestrada/media/plex:/config
+  #     - /Volumes/Desierto/tv:/tv
+  #     - /Volumes/Desierto/movies:/movies
+  #   restart: unless-stopped
   transmission:
     image: lscr.io/linuxserver/transmission:latest
-    container_name: ${CONTAINER_NAME_PREFIX}transmission
+    container_name: transmission
     environment:
       - PUID=1000
       - PGID=1000
-      - TZ=${TIME_ZONE}
+      - TZ=America/Hermosillo
       - TRANSMISSION_WEB_HOME= #optional
       - USER= #optional
       - PASS= #optional
@@ -97,37 +90,25 @@ services:
       - PEERPORT= #optional
       - HOST_WHITELIST= #optional
     volumes:
-      - ${HOME_DIR}/apps/transmission:/config
-      - ${HOME_DIR}/downloads:/downloads
-      - ${HOME_DIR}/torrents:/watch
+      - /Users/joseestrada/media/transmission:/config
+      - /Volumes/Desierto/downloads:/downloads
+      - /Volumes/Desierto/watch:/watch
     ports:
       - 9091:9091
       - 51413:51413
       - 51413:51413/udp
     restart: unless-stopped
-    networks:
-      - home_network
-
-  # homeassistant:
-  #   image: ghcr.io/home-assistant/home-assistant:stable
-  #   container_name: ${CONTAINER_NAME_PREFIX}homeassistant
-
-  #   environment:
-  #     - PUID=1000
-  #     - PGID=1000
-  #     - TZ=${TIME_ZONE}
-  #   volumes:
-  #     - ${HOME_DIR}/apps/homeassistant:/config
-  #   ports:
-  #     - 8123:8123
-  #   #devices:
-  #   #- /path/to/device:/path/to/device #optional
-  #   restart: unless-stopped
-  #   privileged: true
-  #   networks:
-  #     - home_network
-
-networks:
-  home_network:
-    name: home_network
-    driver: bridge
+  heimdall:
+    image: lscr.io/linuxserver/heimdall:latest
+    container_name: heimdall
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Hermosillo
+      - ALLOW_INTERNAL_REQUESTS=false #optional
+    volumes:
+      - /Users/joseestrada/media/heimdall:/config
+    ports:
+      - 80:80
+      - 443:443
+    restart: unless-stopped
